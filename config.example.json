@@ -1,0 +1,58 @@
+{
+  "default_mode": "OFF",
+  "escalation_timeout_sec": 600,
+  "allow_hibernate_escalation": true,
+  "fallback_shutdown_on_hibernate_fail": true,
+  "mouse_window_sec": 2.0,
+  "mouse_delta_threshold": 40,
+  "display_cooldown_sec": 15.0,
+  "alarm_cooldown_sec": 15.0,
+  "require_control_token": true,
+  "virtual_hid_substrings": [
+    "HID#HIDCLASS",
+    "ROOT#",
+    "RDP_",
+    "TERMINAL",
+    "SWD#"
+  ],
+  "ack_keywords": [
+    "安全",
+    "收到",
+    "确认",
+    "取消",
+    "撤防",
+    "是我",
+    "解除",
+    "ok",
+    "ack",
+    "safe",
+    "cancel",
+    "1"
+  ],
+  "notifiers": {
+    "telegram": {
+      "enabled": false,
+      "bot_token": "",
+      "chat_id": "",
+      "poll_reply_ack": true,
+      "api_base": "https://api.telegram.org"
+    },
+    "bark": {
+      "enabled": false,
+      "server_url": "https://api.day.app",
+      "device_key": "",
+      "sound": "alarm",
+      "level": "timeSensitive"
+    },
+    "webhook": {
+      "enabled": false,
+      "url": "",
+      "payload_style": "generic",
+      "headers": {}
+    },
+    "ntfy": {
+      "enabled": false,
+      "topic_url": ""
+    }
+  }
+}

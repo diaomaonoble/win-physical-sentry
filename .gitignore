@@ -1,0 +1,18 @@
+# Runtime state, secrets, logs, and local caches — NEVER commit!
+config.json
+.control_token
+state.json
+state.json.tmp
+command.json
+command.json.tmp
+sentry.log
+sentry.log.old
+sentry.pid
+start_sentry.vbs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+*.bak*
