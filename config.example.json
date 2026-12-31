@@ -1,6 +1,9 @@
 {
   "default_mode": "OFF",
   "escalation_timeout_sec": 600,
+  "breach_unlock_escalation_sec": 60,
+  "blackout_jam_interval_sec": 0.25,
+  "enable_blackout_curtain": true,
   "allow_hibernate_escalation": true,
   "fallback_shutdown_on_hibernate_fail": true,
   "mouse_window_sec": 2.0,

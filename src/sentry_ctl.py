@@ -116,7 +116,7 @@ def run_doctor() -> None:
 
 def main() -> None:
     if len(sys.argv) < 2:
-        print("Usage: sentry_ctl.py [status|doctor|arm_b|arm_a|disarm|ack|lock_now|test_alarm|stop]")
+        print("Usage: sentry_ctl.py [status|doctor|arm_b|arm_a|disarm|ack|ack_disarm|lock_now|test_alarm|stop]")
         sys.exit(1)
     act = sys.argv[1].lower().replace("-", "_")
     src = sys.argv[2] if len(sys.argv) > 2 else "cli"
@@ -124,7 +124,7 @@ def main() -> None:
         print(json.dumps(read_state(), ensure_ascii=False, indent=2))
     elif act == "doctor":
         run_doctor()
-    elif act in ("arm_b", "arm_a", "disarm", "ack", "lock_now", "test_alarm", "stop"):
+    elif act in ("arm_b", "arm_a", "disarm", "ack", "ack_disarm", "lock_now", "test_alarm", "stop"):
         print(json.dumps(send_cmd(act, src), ensure_ascii=False, indent=2))
     else:
         print(f"Unknown action: {act}")

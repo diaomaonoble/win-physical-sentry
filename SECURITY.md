@@ -18,7 +18,7 @@
 
 ## 2. Defensive Red-Team Simulation Report
 
-All 9 defensive red-team scenarios are codified and continuously verified in [`tests/test_redteam_security.py`](tests/test_redteam_security.py):
+All 10 defensive red-team scenarios are codified and continuously verified in [`tests/test_redteam_security.py`](tests/test_redteam_security.py):
 
 1. **RT-01 Command Tampering & DoS**: Verified rejection of 64 KB oversized payloads, invalid UTF-8/JSON, non-object JSON arrays, and command-injection strings (`"disarm && calc.exe"`).
 2. **RT-02 Local Disarm Spoofing**: Verified that writing `{"action": "disarm"}` without or with an invalid `.control_token` is blocked via `hmac.compare_digest` and increments `tamper_rejected`.
@@ -29,6 +29,7 @@ All 9 defensive red-team scenarios are codified and continuously verified in [`t
 7. **RT-07 64-bit `WTSINFOEXW` Struct Alignment Regression**: Verified exact offset-16 `SessionFlags` decoding (`Level@0`, `pad@4`, `SessionId@8`, `SessionState@12`, `SessionFlags@16`) so unlocked sessions are never misreported as locked.
 8. **RT-08 Notifier SSRF & Secret Redaction**: Verified rejection of `file://`, `gopher://`, plain `http://` external URLs, and cloud metadata IP `169.254.169.254`; verified bot tokens, Bearer tokens, and query secrets are stripped before logging.
 9. **RT-09 Symlink / Reparse Point Swap Defense**: Verified `is_safe_ordinary_file()` rejects symlinked `command.json` / `state.json`.
+10. **RT-10 Mode-B PIN Breach (60s Rapid Escalation + Blackout Curtain)**: Verified unauthorized unlock during grace period is never ignored (`ignore_grace=True`), immediately activates full-screen blackout curtain, compresses BitLocker countdown to 60s, and cleanly lifts curtain + disarms upon authenticated `ack_disarm`.
 
 ---
 

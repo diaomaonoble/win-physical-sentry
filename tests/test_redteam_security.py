@@ -239,5 +239,37 @@ class RedTeamSecurityTests(unittest.TestCase):
         self.assertEqual(self.sentry.mode, "A")
 
 
+    def test_rt10_pin_breach_bypasses_grace_compresses_to_60s_and_ack_disarm_lifts_curtain(self) -> None:
+        # Simulate Mode B right after an ACK (inside 15s grace window)
+        self.sentry.mode = "B"
+        self.sentry.grace_until = 9999999999.0
+        self.sentry.alarm_active = False
+        self.sentry.trigger_alarm(
+            "CRITICAL: Workstation unlocked while armed in Mode B!",
+            "Simulated 4-digit PIN breach during grace period",
+            dry_run=False,
+            force_lock=False,
+            ignore_grace=True,
+            pin_breach=True,
+        )
+        self.assertTrue(self.sentry.alarm_active)
+        self.assertTrue(self.sentry.pin_breach_detected)
+        self.assertTrue(self.sentry.curtain_active)
+        rem = self.sentry.escalation_deadline_ts - self.sentry.alarm_started_at
+        self.assertLessEqual(rem, 61.0)
+
+        # ack_disarm with valid token cancels countdown, disarms to OFF, and lifts curtain
+        (self.base / "command.json").write_text(
+            json.dumps({"action": "ack_disarm", "token": self.sentry.control_token, "source": "owner"}),
+            encoding="utf-8",
+        )
+        ok, code = self.sentry.process_command_file()
+        self.assertTrue(ok)
+        self.assertEqual(code, "ok:ack_disarm")
+        self.assertFalse(self.sentry.alarm_active)
+        self.assertFalse(self.sentry.curtain_active)
+        self.assertEqual(self.sentry.mode, "OFF")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

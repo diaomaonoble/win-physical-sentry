@@ -41,7 +41,13 @@
 | **`A`** | 静默守望模式 | 暂时不想锁屏（如有前台 GUI 自动化） | 检测到物理鼠键移动/按键/插 U 盘 → **< 50ms 瞬时锁屏熄屏 + 告警 + 启动 10 分钟倒计时** |
 | **`B`** | 锁屏固守模式（推荐出门用） | 人已离开，安全最高优先 | 立即先锁屏熄屏；锁屏期间持续监听物理鼠键、U 盘插入与异常解锁；**若被解锁立刻每秒强制回锁**并启动 10 分钟 BitLocker 死锁倒计时 |
 
-### 4. 多通道实时告警 & 防篡改加固
+### 4. v2.0 铁幕物理攻防（防等待确认的 10 分钟内被已知 4 位密码解锁）
+* **250ms 高频黑屏压制**：告警倒计时期间每 250ms 持续发送 `SC_MONITORPOWER=2` 并在 `Display 0→1` 时 0ms 反手重熄屏，让现场对手根本看不清密码框。
+* **0 像素全屏纯黑铁幕**：进入档位 B 或告警后，在 `Default` 桌面预先拉起不可 `Alt+F4` 关闭的全屏置顶纯黑遮罩窗；即使入侵者偷窥知道了 4 位 Windows 登录 PIN 并盲打解锁，进入桌面第 0 毫秒也只看到纯黑铁幕（0 像素泄露）并在 <100ms 内被强制踢回锁屏。
+* **4 位密码攻破 60 秒极速熔断**：档位 B 未撤防状态下的异常解锁强制无视冷静期，自动将倒计时压缩至 **60 秒**直入 BitLocker 多位数开机前 PIN 休眠锁死！
+* **清晰双确认语义**：`ack`（仅确认安全、取消倒计时但继续保持警戒）与 `ack_disarm`（确认已回家、同步取消倒计时与撤防并撤除纯黑铁幕）。
+
+### 5. 多通道实时告警 & 防篡改加固
 * **零依赖通知渠道**（[src/notifiers.py](src/notifiers.py)）：原生支持 **Telegram Bot（支持直接回复 `安全`/`1` 自动消警）**、**Bark（iOS 强提醒）**、**企业微信 / 钉钉 / 飞书 / Discord / Slack Webhook**、**ntfy**。
 * **红队实战加固**（详见 [SECURITY.md](SECURITY.md)）：
   * 本地控制指令强校验 `.control_token`（常量时间 `hmac.compare_digest`），防同机低权限进程伪造 `disarm` 绕过；
@@ -81,7 +87,8 @@ wscript.exe start_sentry.vbs
 python src\sentry_ctl.py status       # 查看实时心跳、锁屏态与最近事件
 python src\sentry_ctl.py arm_b        # 出门：开启档位 B（立即锁屏熄屏 + 固守）
 python src\sentry_ctl.py arm_a        # 开启档位 A（不先锁屏，触碰即锁）
-python src\sentry_ctl.py ack          # 收到告警后确认安全，取消 10 分钟 BitLocker 死锁
+python src\sentry_ctl.py ack          # 仅确认安全：取消倒计时，但继续保持档位 B 警戒
+python src\sentry_ctl.py ack_disarm   # 已回家：取消倒计时并一键撤防（同步撤除全屏黑幕）
 python src\sentry_ctl.py disarm       # 回家：一键撤防（切回 OFF）
 python src\sentry_ctl.py test_alarm   # 演练告警通道（dry-run，不会真休眠）
 ```
@@ -94,7 +101,7 @@ python src\sentry_ctl.py test_alarm   # 演练告警通道（dry-run，不会真
 python -m unittest discover -s tests -v
 ```
 
-包含 9 项自动化对抗与回归验证（命令篡改/DoS、低权进程伪造撤防、1000 次 AI `SendInput`/虚拟 HID 误报压测、慢速鼠标潜行、休眠唤醒墙钟跳变回归、64 位 `WTSINFOEXW` 字节对齐回归、SSRF/密钥脱敏、符号链接替换拦截）。
+包含 10 项自动化对抗与回归验证（含 RT-10 密码攻破 60s 极速熔断与黑幕撤防）（命令篡改/DoS、低权进程伪造撤防、1000 次 AI `SendInput`/虚拟 HID 误报压测、慢速鼠标潜行、休眠唤醒墙钟跳变回归、64 位 `WTSINFOEXW` 字节对齐回归、SSRF/密钥脱敏、符号链接替换拦截）。
 
 ---
 
